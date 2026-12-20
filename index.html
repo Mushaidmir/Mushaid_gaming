@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="MUSHAID GAMES — play original browser games, mysteries and survival adventures.">
+  <title>MUSHAID GAMES</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#"><span class="brand-mark">M</span><span>MUSHAID <b>GAMES</b></span></a>
+    <nav><a href="#games">Games</a><a href="#about">About</a><a class="nav-cta" href="#games">Play now</a></nav>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow">YOUR NEXT ADVENTURE STARTS HERE</p>
+        <h1>PLAY. THINK.<br><span>WIN THE GAME.</span></h1>
+        <p class="hero-text">Discover original browser games made for curious minds. No app install needed — just open a game and play.</p>
+        <a class="primary-btn" href="#games">Explore games <span>↗</span></a>
+      </div>
+      <div class="hero-art" aria-label="Gaming graphic">
+        <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
+        <div class="hero-symbol">M<span>G</span></div>
+        <div class="float-tag tag-top">NEW ADVENTURES</div>
+        <div class="float-tag tag-bottom">BROWSER GAMING</div>
+      </div>
+    </section>
+
+    <section class="section" id="games">
+      <div class="section-heading">
+        <div><p class="eyebrow">GAME LIBRARY</p><h2>Choose your game</h2></div>
+        <span class="game-count" id="game-count">01 GAME</span>
+      </div>
+      <div class="filters" role="group" aria-label="Filter games">
+        <button class="filter active" data-filter="All">All games</button>
+        <button class="filter" data-filter="Mystery">Mystery</button>
+        <button class="filter" data-filter="Survival">Survival</button>
+        <button class="filter" data-filter="Action">Action</button>
+      </div>
+      <div class="game-grid" id="game-grid"></div>
+    </section>
+
+    <section class="about section" id="about">
+      <p class="eyebrow">ABOUT THIS PROJECT</p>
+      <h2>Independent games.<br><span>Big imagination.</span></h2>
+      <p>MUSHAID GAMES is a home for original mini-games and experiments. New games can be added as the collection grows.</p>
+    </section>
+  </main>
+
+  <footer><span>© <span id="year"></span> MUSHAID GAMES</span><span>Made for players · Play responsibly</span></footer>
+  <script src="games.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
