@@ -1,4 +1,4 @@
-// Add your games here. Each game needs a title, category, description, icon and URL.
+// Keep your existing local game entry.
 const GAMES = [
   {
     title: "The Last Clue",
