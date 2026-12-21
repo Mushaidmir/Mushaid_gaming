@@ -1,243 +1,137 @@
-const grid = document.getElementById("game-grid");
-const count = document.getElementById("game-count");
-document.getElementById("year").textContent = new Date().getFullYear();
-
-let approvedOnlineGames = [];
-let currentUser = null;
-let isAdmin = false;
-
-function safeText(value) {
-  return String(value ?? "").replace(/[&<>"']/g, ch => ({
-    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
-  }[ch]));
-}
-
-function renderGames(filter = "All") {
-  const localGames = Array.isArray(GAMES) ? GAMES : [];
-  const onlineGames = approvedOnlineGames.map(g => ({
-    title: g.title, category: g.category || "Other",
-    description: g.description || "Community-submitted game.",
-    icon: "🎮", url: g.game_file_url, status: "OPEN GAME"
-  }));
-  const visible = [...localGames, ...onlineGames].filter(game =>
-    filter === "All" || game.category === filter
-  );
-  count.textContent = `${String(visible.length).padStart(2,"0")} ${visible.length === 1 ? "GAME" : "GAMES"}`;
-  grid.innerHTML = visible.map(game => `
-    <article class="game-card">
-      <div class="game-cover" aria-hidden="true">${safeText(game.icon || "🎮")}</div>
-      <div class="game-info">
-        <span class="game-category">${safeText(game.category).toUpperCase()}</span>
-        <h3>${safeText(game.title)}</h3>
-        <p>${safeText(game.description)}</p>
-        <a class="play-link" href="${safeText(game.url)}" target="_blank" rel="noopener noreferrer">
-          <span>${safeText(game.status || "PLAY NOW")}</span><span>↗</span>
-        </a>
-      </div>
-    </article>`).join("");
-  if (!visible.length) grid.innerHTML = '<p class="muted">No games in this category yet.</p>';
-}
-
-document.querySelectorAll(".filter").forEach(button => {
-  button.addEventListener("click", () => {
-    document.querySelectorAll(".filter").forEach(b => b.classList.remove("active"));
-    button.classList.add("active");
-    renderGames(button.dataset.filter);
-  });
-});
-
-const authStatus = document.getElementById("auth-status");
-const authMessage = document.getElementById("auth-message");
-const authForms = document.getElementById("auth-forms");
-const logoutButton = document.getElementById("logout-button");
-const submissionForm = document.getElementById("submission-form");
-const adminSubmissions = document.getElementById("admin-submissions");
-
-function showMessage(id, message) {
-  document.getElementById(id).textContent = message || "";
-}
-
-function setLoggedInUI(user) {
-  currentUser = user;
-  authForms.classList.toggle("hidden", !!user);
-  logoutButton.classList.toggle("hidden", !user);
-  authStatus.textContent = user ? `Logged in: ${user.email}` : "Login to submit a game. Approved games are public.";
-}
-
-async function loadApprovedGames() {
-  if (!window.supabaseClient) return;
-  const { data, error } = await window.supabaseClient
-    .from("game_submissions")
-    .select("id,title,description,category,game_file_url,game_type")
-    .eq("status", "approved")
-    .eq("game_type", "link")
-    .order("created_at", { ascending: false });
-  if (error) {
-    console.error("Could not load approved games:", error.message);
-    return;
-  }
-  approvedOnlineGames = data || [];
-  renderGames(document.querySelector(".filter.active")?.dataset.filter || "All");
-}
-
-async function checkAdmin(user) {
-  isAdmin = false;
-  if (!user || !window.supabaseClient) return;
-  const { data, error } = await window.supabaseClient
-    .from("game_admins").select("user_id").eq("user_id", user.id).maybeSingle();
-  if (!error && data) isAdmin = true;
-}
-
-async function loadAdminSubmissions() {
-  if (!isAdmin) {
-    adminSubmissions.innerHTML = '<p class="muted">Admin access required.</p>';
-    return;
-  }
-  const { data, error } = await window.supabaseClient
-    .from("game_submissions").select("*").eq("status", "pending")
-    .order("created_at", { ascending: true });
-  if (error) {
-    showMessage("admin-message", `Could not load submissions: ${error.message}`);
-    return;
-  }
-  if (!data?.length) {
-    adminSubmissions.innerHTML = '<p class="muted">No pending submissions.</p>';
-    return;
-  }
-  adminSubmissions.innerHTML = data.map(item => `
-    <article class="review-card">
-      <h3>${safeText(item.title)}</h3>
-      <p>${safeText(item.description)}</p>
-      <p class="muted">Category: ${safeText(item.category)} · Type: ${safeText(item.game_type)}</p>
-      <p class="muted">File/link: ${safeText(item.game_file_url || "Not provided")}</p>
-      <div class="review-actions">
-        <button type="button" data-review="${item.id}" data-status="approved">Approve</button>
-        <button type="button" data-review="${item.id}" data-status="rejected">Reject</button>
-      </div>
-    </article>`).join("");
-  adminSubmissions.querySelectorAll("button[data-review]").forEach(button => {
-    button.addEventListener("click", async () => {
-      const id = Number(button.dataset.review);
-      const status = button.dataset.status;
-      const { error: updateError } = await window.supabaseClient
-        .from("game_submissions").update({ status }).eq("id", id);
-      if (updateError) showMessage("admin-message", `Update failed: ${updateError.message}`);
-      else {
-        showMessage("admin-message", `Submission ${status}.`);
-        await loadAdminSubmissions();
-        await loadApprovedGames();
-      }
-    });
-  });
-}
-
-async function refreshSession() {
-  if (!window.supabaseClient) {
-    authStatus.textContent = "Supabase config missing. Check supabase-config.js.";
-    return;
-  }
-  const { data } = await window.supabaseClient.auth.getSession();
-  const user = data.session?.user || null;
-  setLoggedInUI(user);
-  await checkAdmin(user);
-  await loadAdminSubmissions();
-  await loadApprovedGames();
-}
-
-document.getElementById("signup-form").addEventListener("submit", async event => {
-  event.preventDefault();
-  const email = document.getElementById("signup-email").value.trim();
-  const password = document.getElementById("signup-password").value;
-  const { data, error } = await window.supabaseClient.auth.signUp({ email, password });
-  showMessage("auth-message", error ? error.message :
-    (data.session ? "Account created and logged in." : "Account created. Check your email to confirm, then login."));
-  await refreshSession();
-});
-
-document.getElementById("login-form").addEventListener("submit", async event => {
-  event.preventDefault();
-  const email = document.getElementById("login-email").value.trim();
-  const password = document.getElementById("login-password").value;
-  const { error } = await window.supabaseClient.auth.signInWithPassword({ email, password });
-  showMessage("auth-message", error ? error.message : "Login successful.");
-  await refreshSession();
-});
-
-logoutButton.addEventListener("click", async () => {
-  const { error } = await window.supabaseClient.auth.signOut();
-  showMessage("auth-message", error ? error.message : "Logged out.");
-  await refreshSession();
-});
-
-document.getElementById("game-type").addEventListener("change", event => {
-  const isZip = event.target.value === "zip";
-  document.getElementById("game-link-wrap").classList.toggle("hidden", isZip);
-  document.getElementById("game-file-wrap").classList.toggle("hidden", !isZip);
-  document.getElementById("game-link").required = !isZip;
-  document.getElementById("game-file").required = isZip;
-});
-
-submissionForm.addEventListener("submit", async event => {
-  event.preventDefault();
-  if (!currentUser) {
-    showMessage("submission-message", "Please login first.");
-    return;
-  }
-  const type = document.getElementById("game-type").value;
-  let gameUrl = "";
-  if (type === "link") {
-    gameUrl = document.getElementById("game-link").value.trim();
-    try {
-      const parsed = new URL(gameUrl);
-      if (parsed.protocol !== "https:") throw new Error("Use a secure https:// game link.");
-    } catch (e) {
-      showMessage("submission-message", e.message || "Enter a valid https game URL.");
-      return;
-    }
-  } else {
-    const file = document.getElementById("game-file").files[0];
-    if (!file || !file.name.toLowerCase().endsWith(".zip")) {
-      showMessage("submission-message", "Choose a ZIP file.");
-      return;
-    }
-    if (file.size > 50 * 1024 * 1024) {
-      showMessage("submission-message", "ZIP must be 50 MB or smaller.");
-      return;
-    }
-    const path = `${currentUser.id}/${crypto.randomUUID()}-${file.name.replace(/[^a-zA-Z0-9._-]/g, "_")}`;
-    const { error: uploadError } = await window.supabaseClient.storage
-      .from("game-uploads").upload(path, file, { contentType: "application/zip", upsert: false });
-    if (uploadError) {
-      showMessage("submission-message", `Upload failed: ${uploadError.message}`);
-      return;
-    }
-    gameUrl = path;
-  }
-
-  const record = {
-    title: document.getElementById("game-title").value.trim(),
-    description: document.getElementById("game-description").value.trim(),
-    category: document.getElementById("game-category").value,
-    thumbnail_url: document.getElementById("thumbnail-url").value.trim() || null,
-    game_file_url: gameUrl,
-    game_type: type,
-    status: "pending",
-    submitted_by: currentUser.id
+(() => {
+  "use strict";
+  const $ = (s) => document.querySelector(s);
+  const $$ = (s) => [...document.querySelectorAll(s)];
+  const client = () => window.supabaseClient || null;
+  let currentUser = null, isAdmin = false, authMode = "signup", approvedGames = [];
+  const toast = (message, error=false) => {
+    const el=$("#toast"); el.textContent=message; el.classList.toggle("error",error);
+    el.classList.add("show"); clearTimeout(window.__mgToast); window.__mgToast=setTimeout(()=>el.classList.remove("show"),4200);
   };
-  const { error } = await window.supabaseClient.from("game_submissions").insert(record);
-  showMessage("submission-message", error ? `Submission failed: ${error.message}` : "Submitted for admin review. It will appear only after approval.");
-  if (!error) submissionForm.reset();
-});
-
-if (window.supabaseClient) {
-  window.supabaseClient.auth.onAuthStateChange((_event, session) => {
-    setTimeout(async () => {
-      const user = session?.user || null;
-      setLoggedInUI(user);
-      await checkAdmin(user);
-      await loadAdminSubmissions();
-    }, 0);
-  });
-}
-refreshSession();
-renderGames();
+  const esc = (v="") => String(v).replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const safeUrl = (v) => { try { const u=new URL(v); return ["https:","http:"].includes(u.protocol)?u.href:""; } catch { return ""; } };
+  const setNote=(selector,msg,error=false)=>{const el=$(selector);if(el){el.textContent=msg;el.classList.toggle("error-text",error);}};
+  const showAuth=(mode="login")=>{authMode=mode;$("#auth-title").textContent=mode==="signup"?"Join the universe":"Welcome back";$("#auth-submit").textContent=mode==="signup"?"Create account":"Login";$("#auth-name-wrap").hidden=mode!=="signup";$("#auth-switch").textContent=mode==="signup"?"Already have an account? Login":"New player? Create an account";setNote("#auth-note","");$("#auth-dialog").showModal();};
+  const requireClient=()=>{if(!client())throw new Error("Supabase is not configured. Add your Publishable key in supabase-config.js.");return client();};
+  async function refreshSession(){
+    if(!client()){ $("#auth-state").textContent="BACKEND NOT CONFIGURED"; return; }
+    const {data,error}=await client().auth.getSession(); if(error) console.error(error);
+    currentUser=data?.session?.user||null;
+    $("#auth-state").textContent=currentUser?`SIGNED IN · ${currentUser.email}`:"GUEST MODE";
+    $("#nav-account").textContent=currentUser?"My account":"Account / Login";
+    if(currentUser){await checkAdmin();await loadProfile();await loadMyVideos();}
+    else {isAdmin=false;$("#admin").classList.remove("admin-visible");}
+  }
+  async function checkAdmin(){
+    isAdmin=false;
+    try { const {data,error}=await client().from("game_admins").select("user_id").eq("user_id",currentUser.id).maybeSingle(); if(error) throw error; isAdmin=!!data; }
+    catch(e){console.warn("Admin lookup:",e.message);}
+    if(isAdmin){$("#admin").classList.add("admin-visible");await loadAdmin();}
+  }
+  function renderGames(){
+    const filter=$(".filter.active")?.dataset.filter||"All", query=($("#game-search").value||"").trim().toLowerCase();
+    const local=(window.GAMES||[]).map(g=>({...g,source:"local"}));
+    const remote=approvedGames.map(g=>({...g,source:"community",icon:"🎮",url:g.game_type==="url"?g.game_file_url:"",status:g.game_type==="url"?"PLAY NOW":"UNDER REVIEW / DOWNLOAD VIA CREATOR"}));
+    const all=[...local,...remote];
+    const visible=all.filter(g=>(filter==="All"||g.category===filter)&&(`${g.title} ${g.description} ${g.category}`).toLowerCase().includes(query));
+    $("#game-count").textContent=`${String(visible.length).padStart(2,"0")} GAMES`;
+    $("#game-grid").innerHTML=visible.length?visible.map(g=>{
+      const cover=safeUrl(g.thumbnail_url||"");
+      const playable=g.url&&safeUrl(g.url);
+      const href=playable?`href="${esc(playable)}" target="_blank" rel="noopener noreferrer"`:"";
+      return `<article class="game-card"><div class="game-cover" ${cover?`style="background-image:linear-gradient(#07101b55,#07101bcc),url('${esc(cover)}')"`:""}><span>${esc(g.icon||"🎮")}</span><small>${g.source==="community"?"COMMUNITY GAME":"MUSHAID ORIGINAL"}</small></div><div class="game-info"><span class="game-category">${esc(g.category||"OTHER").toUpperCase()}</span><h3>${esc(g.title)}</h3><p>${esc(g.description||"Community game submission.")}</p>${g.video_url?`<a class="trailer-link" href="${esc(safeUrl(g.video_url))}" target="_blank" rel="noopener">Watch trailer ▶</a>`:""}<a class="play-link" ${href}><span>${playable? "PLAY NOW":esc(g.status||"DETAILS")}</span><span>↗</span></a></div></article>`;
+    }).join(""):'<div class="empty-state">No games found. Try another category or search.</div>';
+  }
+  async function loadApproved(){
+    if(!client()){renderGames();return;}
+    try{const {data,error}=await client().from("game_submissions").select("id,title,description,category,thumbnail_url,game_file_url,game_type,status").eq("status","approved").order("created_at",{ascending:false}).limit(100);if(error)throw error;approvedGames=data||[];}
+    catch(e){console.warn("Approved games:",e.message);approvedGames=[];}
+    renderGames();
+  }
+  async function authSubmit(e){
+    e.preventDefault();const f=new FormData(e.currentTarget),email=String(f.get("email")||"").trim(),password=String(f.get("password")||""),username=String(f.get("username")||"").trim();
+    try{const sb=requireClient();$("#auth-submit").disabled=true;setNote("#auth-note","Connecting securely...");
+      if(authMode==="signup"){
+        const {data,error}=await sb.auth.signUp({email,password,options:{data:{username}}});if(error)throw error;
+        if(data.session){toast("Account created. You are signed in.");$("#auth-dialog").close();await refreshSession();}
+        else setNote("#auth-note","Sign-up request sent. Check your email to confirm, then log in.");
+      }else{const {error}=await sb.auth.signInWithPassword({email,password});if(error)throw error;$("#auth-dialog").close();toast("Login successful.");await refreshSession();}
+    }catch(err){setNote("#auth-note",err.message,true);}finally{$("#auth-submit").disabled=false;}
+  }
+  async function submitGame(e){
+    e.preventDefault();try{
+      if(!currentUser)throw new Error("Please login before submitting a game.");
+      const f=new FormData(e.currentTarget),title=String(f.get("title")||"").trim(),category=String(f.get("category")||"Other"),description=String(f.get("description")||"").trim();
+      let gameUrl=safeUrl(String(f.get("game_url")||"")),gameType=gameUrl?"url":"zip",file=f.get("game_file");
+      if(file&&file.size>0){
+        if(!file.name.toLowerCase().endsWith(".zip"))throw new Error("Please choose a ZIP file.");
+        if(file.size>50*1024*1024)throw new Error("ZIP must be 50 MB or smaller.");
+        const path=`${currentUser.id}/${Date.now()}-${file.name.replace(/[^a-zA-Z0-9._-]/g,"_")}`;
+        const {error:upErr}=await client().storage.from("game-uploads").upload(path,file,{contentType:"application/zip",upsert:false});if(upErr)throw upErr;
+        gameUrl=path;gameType="zip";
+      }
+      if(!gameUrl)throw new Error("Add a playable game URL or select a ZIP file.");
+      const payload={title,category,description,thumbnail_url:safeUrl(String(f.get("thumbnail_url")||""))||null,game_file_url:gameUrl,game_type:gameType,status:"pending",submitted_by:currentUser.id};
+      const {error}=await client().from("game_submissions").insert(payload);if(error)throw error;
+      const trailer=safeUrl(String(f.get("video_url")||""));
+      if(trailer){const {error:ve}=await client().from("creator_videos").insert({user_id:currentUser.id,title:`${title} — trailer`,video_url:trailer});if(ve)console.warn("Trailer link could not be saved:",ve.message);}
+      e.currentTarget.reset();setNote("#submit-note","Submission received! It will appear publicly after admin approval.");toast("Game submitted for review.");
+    }catch(err){setNote("#submit-note",err.message,true);toast(err.message,true);}
+  }
+  async function loadProfile(){
+    if(!currentUser)return;
+    try{const {data,error}=await client().from("creator_profiles").select("*").eq("user_id",currentUser.id).maybeSingle();if(error)throw error;if(!data)return;
+      const form=$("#profile-form");["username","avatar_url","bio","youtube_url","instagram_url","facebook_url","other_url"].forEach(k=>{if(form.elements[k])form.elements[k].value=data[k]||"";});
+    }catch(e){console.warn("Profile load:",e.message);}
+  }
+  async function saveProfile(e){
+    e.preventDefault();try{if(!currentUser)throw new Error("Login required.");const f=new FormData(e.currentTarget),row={user_id:currentUser.id,username:String(f.get("username")||"").trim(),avatar_url:safeUrl(String(f.get("avatar_url")||""))||null,bio:String(f.get("bio")||"").trim(),youtube_url:safeUrl(String(f.get("youtube_url")||""))||null,instagram_url:safeUrl(String(f.get("instagram_url")||""))||null,facebook_url:safeUrl(String(f.get("facebook_url")||""))||null,other_url:safeUrl(String(f.get("other_url")||""))||null,updated_at:new Date().toISOString()};
+      const {error}=await client().from("creator_profiles").upsert(row,{onConflict:"user_id"});if(error)throw error;toast("Profile saved.");
+    }catch(err){toast(err.message,true);}
+  }
+  async function uploadVideo(e){
+    e.preventDefault();try{if(!currentUser)throw new Error("Login required.");const f=new FormData(e.currentTarget),title=String(f.get("title")||"").trim(),file=f.get("video_file");let videoUrl=safeUrl(String(f.get("video_url")||""));
+      if(file&&file.size>0){if(!["video/mp4","video/webm"].includes(file.type))throw new Error("Only MP4 or WebM videos are supported.");if(file.size>50*1024*1024)throw new Error("Video must be 50 MB or smaller.");const path=`${currentUser.id}/${Date.now()}-${file.name.replace(/[^a-zA-Z0-9._-]/g,"_")}`;const {error}=await client().storage.from("creator-media").upload(path,file,{contentType:file.type,upsert:false});if(error)throw error;const {data}=client().storage.from("creator-media").getPublicUrl(path);videoUrl=data.publicUrl;}
+      if(!videoUrl)throw new Error("Add a video link or select an MP4/WebM file.");
+      const {error}=await client().from("creator_videos").insert({user_id:currentUser.id,title,video_url:videoUrl});if(error)throw error;e.currentTarget.reset();toast("Video published.");await loadMyVideos();
+    }catch(err){toast(err.message,true);}
+  }
+  async function loadMyVideos(){
+    if(!currentUser)return;try{const {data,error}=await client().from("creator_videos").select("id,title,video_url,created_at").eq("user_id",currentUser.id).order("created_at",{ascending:false}).limit(20);if(error)throw error;
+      $("#my-videos").innerHTML=(data||[]).map(v=>`<div class="video-row"><span>▶</span><div><b>${esc(v.title)}</b><a href="${esc(safeUrl(v.video_url))}" target="_blank" rel="noopener">Open video ↗</a></div></div>`).join("")||'<p class="form-note">No videos shared yet.</p>';
+    }catch(e){console.warn("Video list:",e.message);}
+  }
+  async function loadAdmin(){
+    if(!isAdmin||!currentUser)return;const box=$("#admin-list");box.innerHTML='<p class="form-note">Loading submissions...</p>';
+    try{const {data,error}=await client().from("game_submissions").select("*").order("created_at",{ascending:false}).limit(100);if(error)throw error;
+      box.innerHTML=(data||[]).map(g=>`<article class="admin-row"><div><b>${esc(g.title||"Untitled")}</b><small>${esc(g.category||"Other")} · ${esc(g.status||"pending")} · ${esc(g.game_type||"unknown")}</small><p>${esc(g.description||"")}</p></div><div class="admin-actions"><button data-review="${g.id}" data-status="approved">Approve</button><button data-review="${g.id}" data-status="rejected" class="reject">Reject</button>${g.game_type==="zip"?`<button data-download="${g.id}" data-path="${esc(g.game_file_url||"")}">Review ZIP</button>`:""}</div></article>`).join("")||'<p class="form-note">No submissions yet.</p>';
+    }catch(e){box.innerHTML=`<p class="error-text">${esc(e.message)}</p>`;}
+  }
+  async function reviewSubmission(id,status){
+    try{const {error}=await client().from("game_submissions").update({status}).eq("id",id);if(error)throw error;toast(`Submission ${status}.`);await loadAdmin();await loadApproved();}
+    catch(e){toast(e.message,true);}
+  }
+  async function downloadReview(path){
+    try{if(!isAdmin)throw new Error("Admin access required.");const {data,error}=await client().storage.from("game-uploads").createSignedUrl(path,120);if(error)throw error;window.open(data.signedUrl,"_blank","noopener");}
+    catch(e){toast("Could not open ZIP: "+e.message,true);}
+  }
+  function init(){
+    $("#mobile-menu").addEventListener("click",()=>$("#main-nav").classList.toggle("nav-open"));
+    $("#nav-account").addEventListener("click",()=>currentUser?document.querySelector("#profile").scrollIntoView({behavior:"smooth"}):showAuth("login"));
+    $$("[data-open-auth]").forEach(b=>b.addEventListener("click",()=>showAuth(b.dataset.openAuth)));
+    $("#auth-switch").addEventListener("click",()=>showAuth(authMode==="signup"?"login":"signup"));
+    $("#auth-form").addEventListener("submit",authSubmit);
+    $("#submit-form").addEventListener("submit",submitGame);
+    $("#profile-form").addEventListener("submit",saveProfile);
+    $("#video-form").addEventListener("submit",uploadVideo);
+    $("#game-search").addEventListener("input",renderGames);
+    $$("#game-filters .filter").forEach(b=>b.addEventListener("click",()=>{$$("#game-filters .filter").forEach(x=>x.classList.remove("active"));b.classList.add("active");renderGames();}));
+    $("#open-admin").addEventListener("click",()=>{if(!currentUser)showAuth("login");else if(!isAdmin)toast("This area is restricted to authorized admins.",true);else $("#admin").scrollIntoView({behavior:"smooth"});});
+    $("#refresh-admin").addEventListener("click",loadAdmin);
+    $("#admin-list").addEventListener("click",e=>{const r=e.target.closest("[data-review]"),d=e.target.closest("[data-download]");if(r)reviewSubmission(r.dataset.review,r.dataset.status);if(d)downloadReview(d.dataset.path);});
+    $("#year")?.textContent && ($("#year").textContent=new Date().getFullYear());
+    if(client()){client().auth.onAuthStateChange(()=>setTimeout(refreshSession,0));refreshSession().then(loadApproved);}
+    else {renderGames();toast("Add your Supabase Publishable key to activate accounts and uploads.",true);}
+  }
+  document.addEventListener("DOMContentLoaded",init);
+})();

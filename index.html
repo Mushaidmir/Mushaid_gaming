@@ -3,106 +3,119 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="MUSHAID GAMES — original browser games, mysteries and survival adventures.">
-  <title>MUSHAID GAMES</title>
+  <meta name="theme-color" content="#080b16">
+  <meta name="description" content="MUSHAID GAMES — discover, play and create browser games.">
+  <title>MUSHAID GAMES — Xtreme Universe</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;600;700;800;900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
-</head>
-<body>
-  <header class="topbar">
-    <a class="brand" href="#"><span class="brand-mark">M</span><span>MUSHAID <b>GAMES</b></span></a>
-    <nav><a href="#games">Games</a><a href="#about">About</a><a class="nav-cta" href="#account">Account</a></nav>
-  </header>
-  <main>
-    <section class="hero">
-      <div class="hero-copy">
-        <p class="eyebrow">YOUR NEXT ADVENTURE STARTS HERE</p>
-        <h1>PLAY. THINK.<br><span>WIN THE GAME.</span></h1>
-        <p class="hero-text">Discover original browser games made for curious minds. No app install needed — just open a game and play.</p>
-        <a class="primary-btn" href="#games">Explore games <span>↗</span></a>
-      </div>
-      <div class="hero-art" aria-label="Gaming graphic">
-        <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
-        <div class="hero-symbol">M<span>G</span></div>
-        <div class="float-tag tag-top">NEW ADVENTURES</div>
-        <div class="float-tag tag-bottom">BROWSER GAMING</div>
-      </div>
-    </section>
-
-    <section class="section" id="account">
-      <div class="section-heading"><div><p class="eyebrow">PLAYER ACCOUNT</p><h2>Login / Sign up</h2></div></div>
-      <div class="account-panel">
-        <p id="auth-status" class="muted">Login to submit a game. You can browse approved games without an account.</p>
-        <div class="auth-grid" id="auth-forms">
-          <form id="signup-form" class="form-card">
-            <h3>Create account</h3>
-            <label>Email<input id="signup-email" type="email" required autocomplete="email"></label>
-            <label>Password<input id="signup-password" type="password" minlength="6" required autocomplete="new-password"></label>
-            <button class="primary-btn" type="submit">Sign up</button>
-          </form>
-          <form id="login-form" class="form-card">
-            <h3>Login</h3>
-            <label>Email<input id="login-email" type="email" required autocomplete="email"></label>
-            <label>Password<input id="login-password" type="password" required autocomplete="current-password"></label>
-            <button class="primary-btn" type="submit">Login</button>
-          </form>
-        </div>
-        <button id="logout-button" class="secondary-btn hidden" type="button">Logout</button>
-        <p id="auth-message" class="notice" role="status"></p>
-      </div>
-    </section>
-
-    <section class="section" id="submit-game">
-      <div class="section-heading"><div><p class="eyebrow">COMMUNITY</p><h2>Submit a game</h2></div></div>
-      <div class="account-panel">
-        <p class="muted">Login required. Submissions stay pending until an admin reviews them. ZIP uploads are stored privately and are not playable automatically.</p>
-        <form id="submission-form" class="form-card">
-          <label>Game title<input id="game-title" maxlength="80" required></label>
-          <label>Description<textarea id="game-description" maxlength="500" required></textarea></label>
-          <label>Category<select id="game-category" required><option value="Mystery">Mystery</option><option value="Survival">Survival</option><option value="Action">Action</option><option value="Puzzle">Puzzle</option><option value="Other">Other</option></select></label>
-          <label>Game type<select id="game-type" required><option value="link">Online game link</option><option value="zip">ZIP file for review</option></select></label>
-          <label id="game-link-wrap">Online game URL<input id="game-link" type="url" placeholder="https://example.com/game"></label>
-          <label id="game-file-wrap" class="hidden">Game ZIP file<input id="game-file" type="file" accept=".zip,application/zip"></label>
-          <label>Thumbnail URL (optional)<input id="thumbnail-url" type="url" placeholder="https://..."></label>
-          <button class="primary-btn" type="submit">Send for review</button>
-        </form>
-        <p id="submission-message" class="notice" role="status"></p>
-      </div>
-    </section>
-
-    <section class="section" id="admin-panel">
-      <div class="section-heading"><div><p class="eyebrow">PRIVATE AREA</p><h2>Admin review</h2></div></div>
-      <div class="account-panel">
-        <p class="muted">Only approved admin accounts can see pending submissions here.</p>
-        <div id="admin-submissions"><p class="muted">Login with your admin account to load submissions.</p></div>
-        <p id="admin-message" class="notice" role="status"></p>
-      </div>
-    </section>
-
-    <section class="section" id="games">
-      <div class="section-heading">
-        <div><p class="eyebrow">GAME LIBRARY</p><h2>Choose your game</h2></div>
-        <span class="game-count" id="game-count">01 GAME</span>
-      </div>
-      <div class="filters" role="group" aria-label="Filter games">
-        <button class="filter active" data-filter="All">All games</button>
-        <button class="filter" data-filter="Mystery">Mystery</button>
-        <button class="filter" data-filter="Survival">Survival</button>
-        <button class="filter" data-filter="Action">Action</button>
-        <button class="filter" data-filter="Puzzle">Puzzle</button>
-      </div>
-      <div class="game-grid" id="game-grid"></div>
-    </section>
-
-    <section class="about section" id="about">
-      <p class="eyebrow">ABOUT THIS PROJECT</p>
-      <h2>Independent games.<br><span>Big imagination.</span></h2>
-      <p>MUSHAID GAMES is a home for original mini-games and experiments. New games can be added as the collection grows.</p>
-    </section>
-  </main>
-  <footer><span>© <span id="year"></span> MUSHAID GAMES</span><span>Made for players · Play responsibly</span></footer>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="supabase-config.js"></script>
-  <script src="games.js"></script>
-  <script src="script.js"></script>
+  <script defer src="games.js"></script>
+  <script defer src="script.js"></script>
+</head>
+<body>
+  <div class="ambient ambient-a"></div><div class="ambient ambient-b"></div>
+  <header class="topbar">
+    <a class="brand" href="#home" aria-label="MUSHAID GAMES home"><span class="brand-mark">MG</span><span>MUSHAID <b>GAMES</b><small>XTREME UNIVERSE</small></span></a>
+    <button class="mobile-menu" id="mobile-menu" aria-label="Open navigation">☰</button>
+    <nav id="main-nav">
+      <a href="#games">Explore</a><a href="#creator">Creator Studio</a><a href="#community">Community</a>
+      <button class="nav-login" id="nav-account">Account / Login</button>
+    </nav>
+  </header>
+
+  <main id="home">
+    <section class="hero shell">
+      <div class="hero-copy">
+        <div class="eyebrow"><span class="pulse"></span> THE NEXT LEVEL OF BROWSER GAMING</div>
+        <h1>ENTER THE<br><span>GAME UNIVERSE.</span></h1>
+        <p>Discover mysteries, survival challenges and original adventures. Play instantly, share your creations and build your player identity.</p>
+        <div class="hero-actions"><a class="btn btn-primary" href="#games">Explore games <span>↗</span></a><button class="btn btn-ghost" data-open-auth="signup">Join the universe</button></div>
+        <div class="hero-stats"><div><b>01</b><small>STARTER GAME</small></div><div><b>03</b><small>VISUAL WORLDS</small></div><div><b>∞</b><small>NEW ADVENTURES</small></div></div>
+      </div>
+      <div class="hero-visual">
+        <div class="planet planet-one"></div><div class="planet planet-two"></div><div class="ring ring-one"></div><div class="ring ring-two"></div>
+        <div class="core"><span>MG</span><small>XTREME</small></div>
+        <div class="hud hud-top">SYSTEM ONLINE <i></i></div><div class="hud hud-bottom">PLAYER 01 · READY</div>
+        <div class="hud hud-side">CYBER / TACTICAL / GALAXY</div>
+      </div>
+    </section>
+
+    <section class="quickbar shell">
+      <a href="#games"><span>◈</span> All games</a><a href="#creator"><span>＋</span> Submit a game</a><button data-open-auth="login"><span>◎</span> Player account</button><button id="open-admin"><span>▣</span> Admin HQ</button>
+    </section>
+
+    <section class="section shell" id="games">
+      <div class="section-head"><div><div class="eyebrow">THE GAME LIBRARY</div><h2>Choose your <em>mission.</em></h2><p class="section-sub">Browse original games and community creations.</p></div><div class="live-count" id="game-count">LOADING GAMES</div></div>
+      <div class="game-tools"><label class="searchbox"><span>⌕</span><input id="game-search" type="search" placeholder="Search games, genres..."></label><div class="filters" id="game-filters"><button class="filter active" data-filter="All">All</button><button class="filter" data-filter="Mystery">Mystery</button><button class="filter" data-filter="Survival">Survival</button><button class="filter" data-filter="Action">Action</button><button class="filter" data-filter="Adventure">Adventure</button></div></div>
+      <div class="game-grid" id="game-grid"><div class="empty-state">Loading the game universe...</div></div>
+    </section>
+
+    <section class="creator-section shell" id="creator">
+      <div class="creator-copy"><div class="eyebrow">CREATOR STUDIO</div><h2>Your game.<br><em>Your universe.</em></h2><p>Submit a browser game URL or upload a ZIP for review. Add a description, cover image and trailer link to introduce your creation.</p><ul><li>Submission tracking</li><li>Admin review before publishing</li><li>Creator profile and social links</li></ul></div>
+      <div class="panel creator-panel"><div class="panel-title"><span class="panel-icon">＋</span><div><b>SUBMIT A GAME</b><small>CREATOR ACCESS</small></div><span class="panel-status">SECURE</span></div>
+        <form id="submit-form" class="form-grid">
+          <label>Game title<input name="title" required maxlength="80" placeholder="Enter game title"></label>
+          <label>Category<select name="category" required><option value="Mystery">Mystery</option><option value="Survival">Survival</option><option value="Action">Action</option><option value="Adventure">Adventure</option><option value="Strategy">Strategy</option><option value="Other">Other</option></select></label>
+          <label class="full">Description<textarea name="description" required maxlength="600" rows="3" placeholder="What is your game about?"></textarea></label>
+          <label class="full">Playable game URL <small class="hint">(Optional — use a hosted browser-game URL)</small><input name="game_url" type="url" placeholder="https://your-game-site.example"></label>
+          <label class="full">Game ZIP file <small class="hint">(Optional — ZIP is reviewed; it does not become playable automatically)</small><input name="game_file" type="file" accept=".zip,application/zip"></label>
+          <label class="full">Cover image URL <input name="thumbnail_url" type="url" placeholder="https://..."></label>
+          <label class="full">Gameplay trailer URL <input name="video_url" type="url" placeholder="YouTube or other video link"></label>
+          <button class="btn btn-primary full" type="submit">Send for admin review ↗</button>
+          <p class="form-note full" id="submit-note">Login is required. Only submit games you created or have permission to publish.</p>
+        </form>
+      </div>
+    </section>
+
+    <section class="section shell split-section" id="community">
+      <div><div class="eyebrow">PLAYER NETWORK</div><h2>Build your <em>identity.</em></h2><p class="section-sub">Create a player profile, add your social links and share your gaming videos.</p></div>
+      <div class="community-cards">
+        <article class="mini-card"><span>◎</span><b>PLAYER PROFILE</b><p>Username, avatar and creator bio.</p><button data-open-auth="login">Open account ↗</button></article>
+        <article class="mini-card"><span>▶</span><b>VIDEO HUB</b><p>Share a gameplay video link or upload a supported video clip.</p><a href="#profile">Manage media ↗</a></article>
+        <article class="mini-card"><span>⌁</span><b>SOCIAL LINKS</b><p>Connect YouTube, Instagram and other public profiles.</p><a href="#profile">Add links ↗</a></article>
+      </div>
+    </section>
+
+    <section class="section shell profile-section" id="profile">
+      <div class="section-head"><div><div class="eyebrow">PLAYER CONTROL</div><h2>Account <em>console.</em></h2></div><span class="live-count" id="auth-state">GUEST MODE</span></div>
+      <div class="profile-layout">
+        <div class="panel"><div class="panel-title"><span class="panel-icon">◎</span><div><b>PLAYER PROFILE</b><small>YOUR PUBLIC IDENTITY</small></div></div>
+          <form id="profile-form" class="form-grid">
+            <label>Username<input name="username" maxlength="30" placeholder="Your player name" required></label>
+            <label>Avatar image URL<input name="avatar_url" type="url" placeholder="https://..."></label>
+            <label class="full">Bio<textarea name="bio" rows="2" maxlength="250" placeholder="Tell players about you"></textarea></label>
+            <label>YouTube URL<input name="youtube_url" type="url" placeholder="https://youtube.com/@..."></label>
+            <label>Instagram URL<input name="instagram_url" type="url" placeholder="https://instagram.com/..."></label>
+            <label>Facebook URL<input name="facebook_url" type="url" placeholder="https://facebook.com/..."></label>
+            <label>Other social URL<input name="other_url" type="url" placeholder="https://..."></label>
+            <button class="btn btn-primary full" type="submit">Save profile & links</button>
+          </form>
+        </div>
+        <div class="panel"><div class="panel-title"><span class="panel-icon">▶</span><div><b>VIDEO UPLOAD</b><small>CREATOR MEDIA</small></div></div>
+          <form id="video-form" class="form-grid">
+            <label class="full">Video title<input name="title" maxlength="100" required placeholder="My gameplay highlight"></label>
+            <label class="full">Video link<input name="video_url" type="url" placeholder="YouTube / Vimeo link"></label>
+            <label class="full">Or upload MP4 / WebM<input name="video_file" type="file" accept="video/mp4,video/webm"></label>
+            <button class="btn btn-primary full" type="submit">Publish video</button>
+            <p class="form-note full">Video upload uses a separate storage bucket configured by the setup SQL. Size limit: 50 MB.</p>
+          </form>
+          <div id="my-videos" class="video-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section shell admin-section" id="admin">
+      <div class="section-head"><div><div class="eyebrow">RESTRICTED ACCESS</div><h2>Admin <em>HQ.</em></h2><p class="section-sub">Review submissions and moderate the game library.</p></div><span class="live-count">AUTHORIZED ADMINS ONLY</span></div>
+      <div class="panel"><div class="panel-title"><span class="panel-icon">▣</span><div><b>SUBMISSION CONTROL</b><small>PENDING REVIEW QUEUE</small></div><button id="refresh-admin" class="small-button">Refresh ↻</button></div><div id="admin-list" class="admin-list"><p class="form-note">Sign in with an authorized admin account to view submissions.</p></div></div>
+    </section>
+  </main>
+
+  <footer class="footer shell"><a class="brand" href="#home"><span class="brand-mark">MG</span><span>MUSHAID <b>GAMES</b><small>XTREME UNIVERSE</small></span></a><p>Play responsibly · Publish only content you own or have permission to share.</p><div class="footer-links"><a href="#games">Games</a><a href="#creator">Submit</a><a href="#profile">Account</a></div></footer>
+
+  <dialog id="auth-dialog" class="modal"><form method="dialog"><button class="modal-close" aria-label="Close">×</button></form><div class="eyebrow">PLAYER ACCESS</div><h2 id="auth-title">Join the universe</h2><form id="auth-form" class="form-grid"><label id="auth-name-wrap" class="full">Username<input name="username" maxlength="30" placeholder="Choose a username"></label><label class="full">Email<input name="email" type="email" required placeholder="you@example.com"></label><label class="full">Password<input name="password" type="password" required minlength="6" placeholder="At least 6 characters"></label><button class="btn btn-primary full" type="submit" id="auth-submit">Create account</button></form><p class="form-note" id="auth-note"></p><button class="text-button" id="auth-switch" type="button">Already have an account? Login</button></dialog>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
 </body>
 </html>

@@ -1,4 +1,4 @@
-// Keep your existing local game entry.
+// Keep local games here. Each game must be hosted in this website repository.
 const GAMES = [
   {
     title: "The Last Clue",

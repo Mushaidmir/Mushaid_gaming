@@ -1,9 +1,9 @@
-// Browser-safe Supabase configuration.
-// Use the Project URL and Publishable key only. Never put a Secret key here.
+// Browser-safe configuration. Paste your existing Supabase Publishable key below.
+// Never put a Supabase Secret/service_role key in a public website.
 const SUPABASE_URL = "https://ndwzyhymxqmlfmpmzlrq.supabase.co";
-const SUPABASE_PUBLISHABLE_KEY = "sb_publishable__CElnHoVO5REbT8vIK2EtA_-UBIt_w5";
+const SUPABASE_PUBLISHABLE_KEY = "PASTE_YOUR_EXISTING_PUBLISHABLE_KEY_HERE";
 if (!window.supabase?.createClient) {
-  console.error("Supabase library did not load.");
+  console.error("Supabase library did not load. Check your internet connection.");
 } else if (SUPABASE_PUBLISHABLE_KEY.includes("PASTE_YOUR")) {
   console.error("Add your Supabase Publishable key in supabase-config.js.");
 } else {
