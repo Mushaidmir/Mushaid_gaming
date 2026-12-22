@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mushaid Snake</title>
+<style>body{margin:0;background:#080b16;color:#f4f7ff;font:16px Arial,sans-serif;text-align:center}canvas{width:min(90vw,360px,55vh);background:#10182a;border:2px solid #6ee7f9;border-radius:10px}.pad{display:grid;grid-template-columns:repeat(3,70px);gap:8px;justify-content:center;margin:12px}button{height:52px;font-size:22px;background:#151f34;color:#fff;border:1px solid #6ee7f9;border-radius:10px;touch-action:manipulation}</style></head>
+<body><h2>🐍 Mushaid Snake</h2><p id="score"></p><canvas width="300" height="300"></canvas>
+<div class="pad"><span></span><button data-d="0,-1">▲</button><span></span><button data-d="-1,0">◀</button><button id="again">↻</button><button data-d="1,0">▶</button><span></span><button data-d="0,1">▼</button></div>
+<script>
+const c=document.querySelector("canvas").getContext("2d"),score=document.getElementById("score"),N=15,S=20;
+let snake,dir,next,food,over;
+function place(){do food=[Math.random()*N|0,Math.random()*N|0];while(snake.some(p=>p[0]===food[0]&&p[1]===food[1]));}
+function reset(){snake=[[7,7],[6,7],[5,7]];dir=next=[1,0];over=false;place();draw();}
+function turn(x,y){if(x!==-dir[0]||y!==-dir[1])next=[x,y];}
+function box(p,color){c.fillStyle=color;c.fillRect(p[0]*S+1,p[1]*S+1,S-2,S-2);}
+function draw(){c.clearRect(0,0,300,300);box(food,"#ff718b");snake.forEach(p=>box(p,"#6ee7f9"));score.textContent=(over?"Game Over! ↻ dabao · ":"")+"Score: "+(snake.length-3);}
+function step(){if(over)return;dir=next;const h=[snake[0][0]+dir[0],snake[0][1]+dir[1]];const eat=h[0]===food[0]&&h[1]===food[1];
+if(h[0]<0||h[1]<0||h[0]>=N||h[1]>=N||snake.slice(0,eat?snake.length:-1).some(p=>p[0]===h[0]&&p[1]===h[1])){over=true;draw();return;}
+snake.unshift(h);if(eat)place();else snake.pop();draw();}
+document.querySelectorAll("[data-d]").forEach(b=>b.onclick=()=>turn(...b.dataset.d.split(",").map(Number)));
+document.getElementById("again").onclick=reset;
+addEventListener("keydown",e=>{const d={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[e.key];if(d){e.preventDefault();turn(...d);}});
+reset();setInterval(step,180);
+</script></body></html>
