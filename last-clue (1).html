@@ -1,0 +1,12 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>The Last Clue</title>
+<style>body{margin:0;background:#080b16;color:#f4f7ff;font:16px/1.6 Arial,sans-serif}main{max-width:520px;margin:auto;padding:24px}button{display:block;width:100%;margin:10px 0;padding:14px;border:1px solid #6ee7f9;border-radius:9px;background:#10182a;color:#f4f7ff;font:inherit}#out{color:#e8c77a;min-height:3em}a{color:#6ee7f9}</style></head>
+<body><main><h1>🕵️ The Last Clue</h1><p>Raat 9 baje museum se neela heera gayab hua. Teeno clues dekho, phir chor pakdo.</p>
+<div id="clues"></div><p id="out"></p><h2>Chor kaun?</h2><div id="suspects"></div><a href="index.html">← Back to games</a></main>
+<script>
+const clues={"Darwaza":"Taala toota nahi: chor ke paas chaabi thi.","Farsh":"Geele joote ke nishaan. Baarish 8:45 pe shuru hui.","Register":"Guard 8 baje gaya aur wapas nahi aaya. Manager 8:50 pe andar aaya."};
+const seen=new Set(),out=document.getElementById("out");
+function add(id,text,fn){const b=document.createElement("button");b.textContent=text;b.onclick=fn;document.getElementById(id).appendChild(b);}
+for(const k in clues)add("clues","🔍 "+k,()=>{seen.add(k);out.textContent=clues[k];});
+["Guard","Manager","Visitor"].forEach(n=>add("suspects",n,()=>{out.textContent=seen.size<3?"Pehle teeno clues dekho.":n==="Manager"?"🎉 Sahi! Chaabi bhi thi aur baarish mein andar aaya.":"❌ Galat. Clues dobara socho.";}));
+</script></body></html>
