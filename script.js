@@ -20,7 +20,8 @@
     $("#auth-state").textContent=currentUser?`SIGNED IN · ${currentUser.email}`:"GUEST MODE";
     $("#nav-account").textContent=currentUser?"My account":"Account / Login";
     if(currentUser){await checkAdmin();await loadProfile();await loadMyVideos();}
-    else {isAdmin=false;$("#admin").classList.remove("admin-visible");}
+    else {isAdmin=false;$("#admin").classList.remove("admin-visible");$("#admin-list").innerHTML="";$("#my-videos").innerHTML="";$("#profile-form").reset();}
+    $("#logout").hidden=!currentUser;
   }
   async function checkAdmin(){
     isAdmin=false;
@@ -31,20 +32,20 @@
   function renderGames(){
     const filter=$(".filter.active")?.dataset.filter||"All", query=($("#game-search").value||"").trim().toLowerCase();
     const local=(window.GAMES||[]).map(g=>({...g,source:"local"}));
-    const remote=approvedGames.map(g=>({...g,source:"community",icon:"🎮",url:g.game_type==="url"?g.game_file_url:"",status:g.game_type==="url"?"PLAY NOW":"UNDER REVIEW / DOWNLOAD VIA CREATOR"}));
+    const remote=approvedGames.map(g=>({...g,source:"community",icon:"🎮",url:g.game_type==="url"?g.game_file_url:"",status:g.game_type==="url"?"PLAY NOW":"COMING SOON"}));
     const all=[...local,...remote];
     const visible=all.filter(g=>(filter==="All"||g.category===filter)&&(`${g.title} ${g.description} ${g.category}`).toLowerCase().includes(query));
     $("#game-count").textContent=`${String(visible.length).padStart(2,"0")} GAMES`;
     $("#game-grid").innerHTML=visible.length?visible.map(g=>{
       const cover=safeUrl(g.thumbnail_url||"");
-      const playable=g.url&&safeUrl(g.url);
+      const playable=g.source==="local"?g.url:safeUrl(g.url);
       const href=playable?`href="${esc(playable)}" target="_blank" rel="noopener noreferrer"`:"";
       return `<article class="game-card"><div class="game-cover" ${cover?`style="background-image:linear-gradient(#07101b55,#07101bcc),url('${esc(cover)}')"`:""}><span>${esc(g.icon||"🎮")}</span><small>${g.source==="community"?"COMMUNITY GAME":"MUSHAID ORIGINAL"}</small></div><div class="game-info"><span class="game-category">${esc(g.category||"OTHER").toUpperCase()}</span><h3>${esc(g.title)}</h3><p>${esc(g.description||"Community game submission.")}</p>${g.video_url?`<a class="trailer-link" href="${esc(safeUrl(g.video_url))}" target="_blank" rel="noopener">Watch trailer ▶</a>`:""}<a class="play-link" ${href}><span>${playable? "PLAY NOW":esc(g.status||"DETAILS")}</span><span>↗</span></a></div></article>`;
     }).join(""):'<div class="empty-state">No games found. Try another category or search.</div>';
   }
   async function loadApproved(){
     if(!client()){renderGames();return;}
-    try{const {data,error}=await client().from("game_submissions").select("id,title,description,category,thumbnail_url,game_file_url,game_type,status").eq("status","approved").order("created_at",{ascending:false}).limit(100);if(error)throw error;approvedGames=data||[];}
+    try{const {data,error}=await client().from("game_submissions").select("*").eq("status","approved").order("created_at",{ascending:false}).limit(100);if(error)throw error;approvedGames=data||[];}
     catch(e){console.warn("Approved games:",e.message);approvedGames=[];}
     renderGames();
   }
@@ -59,7 +60,7 @@
     }catch(err){setNote("#auth-note",err.message,true);}finally{$("#auth-submit").disabled=false;}
   }
   async function submitGame(e){
-    e.preventDefault();try{
+    e.preventDefault();const form=e.currentTarget;try{
       if(!currentUser)throw new Error("Please login before submitting a game.");
       const f=new FormData(e.currentTarget),title=String(f.get("title")||"").trim(),category=String(f.get("category")||"Other"),description=String(f.get("description")||"").trim();
       let gameUrl=safeUrl(String(f.get("game_url")||"")),gameType=gameUrl?"url":"zip",file=f.get("game_file");
@@ -72,15 +73,18 @@
       }
       if(!gameUrl)throw new Error("Add a playable game URL or select a ZIP file.");
       const payload={title,category,description,thumbnail_url:safeUrl(String(f.get("thumbnail_url")||""))||null,game_file_url:gameUrl,game_type:gameType,status:"pending",submitted_by:currentUser.id};
-      const {error}=await client().from("game_submissions").insert(payload);if(error)throw error;
       const trailer=safeUrl(String(f.get("video_url")||""));
+      let {error}=await client().from("game_submissions").insert(trailer?{...payload,video_url:trailer}:payload);
+      if(error&&/video_url/.test(error.message))({error}=await client().from("game_submissions").insert(payload));
+      if(error)throw error;
       if(trailer){const {error:ve}=await client().from("creator_videos").insert({user_id:currentUser.id,title:`${title} — trailer`,video_url:trailer});if(ve)console.warn("Trailer link could not be saved:",ve.message);}
-      e.currentTarget.reset();setNote("#submit-note","Submission received! It will appear publicly after admin approval.");toast("Game submitted for review.");
+      form.reset();setNote("#submit-note","Submission received! It will appear publicly after admin approval.");toast("Game submitted for review.");
     }catch(err){setNote("#submit-note",err.message,true);toast(err.message,true);}
   }
   async function loadProfile(){
     if(!currentUser)return;
-    try{const {data,error}=await client().from("creator_profiles").select("*").eq("user_id",currentUser.id).maybeSingle();if(error)throw error;if(!data)return;
+    try{const {data,error}=await client().from("creator_profiles").select("*").eq("user_id",currentUser.id).maybeSingle();if(error)throw error;
+      if(!data){const username=currentUser.user_metadata?.username;if(username){$("#profile-form").elements.username.value=username;const {error:pe}=await client().from("creator_profiles").upsert({user_id:currentUser.id,username},{onConflict:"user_id",ignoreDuplicates:true});if(pe)console.warn("Profile create:",pe.message);}return;}
       const form=$("#profile-form");["username","avatar_url","bio","youtube_url","instagram_url","facebook_url","other_url"].forEach(k=>{if(form.elements[k])form.elements[k].value=data[k]||"";});
     }catch(e){console.warn("Profile load:",e.message);}
   }
@@ -90,10 +94,10 @@
     }catch(err){toast(err.message,true);}
   }
   async function uploadVideo(e){
-    e.preventDefault();try{if(!currentUser)throw new Error("Login required.");const f=new FormData(e.currentTarget),title=String(f.get("title")||"").trim(),file=f.get("video_file");let videoUrl=safeUrl(String(f.get("video_url")||""));
+    e.preventDefault();const form=e.currentTarget;try{if(!currentUser)throw new Error("Login required.");const f=new FormData(form),title=String(f.get("title")||"").trim(),file=f.get("video_file");let videoUrl=safeUrl(String(f.get("video_url")||""));
       if(file&&file.size>0){if(!["video/mp4","video/webm"].includes(file.type))throw new Error("Only MP4 or WebM videos are supported.");if(file.size>50*1024*1024)throw new Error("Video must be 50 MB or smaller.");const path=`${currentUser.id}/${Date.now()}-${file.name.replace(/[^a-zA-Z0-9._-]/g,"_")}`;const {error}=await client().storage.from("creator-media").upload(path,file,{contentType:file.type,upsert:false});if(error)throw error;const {data}=client().storage.from("creator-media").getPublicUrl(path);videoUrl=data.publicUrl;}
       if(!videoUrl)throw new Error("Add a video link or select an MP4/WebM file.");
-      const {error}=await client().from("creator_videos").insert({user_id:currentUser.id,title,video_url:videoUrl});if(error)throw error;e.currentTarget.reset();toast("Video published.");await loadMyVideos();
+      const {error}=await client().from("creator_videos").insert({user_id:currentUser.id,title,video_url:videoUrl});if(error)throw error;form.reset();toast("Video published.");await loadMyVideos();
     }catch(err){toast(err.message,true);}
   }
   async function loadMyVideos(){
@@ -108,7 +112,7 @@
     }catch(e){box.innerHTML=`<p class="error-text">${esc(e.message)}</p>`;}
   }
   async function reviewSubmission(id,status){
-    try{const {error}=await client().from("game_submissions").update({status}).eq("id",id);if(error)throw error;toast(`Submission ${status}.`);await loadAdmin();await loadApproved();}
+    try{const {data,error}=await client().from("game_submissions").update({status}).eq("id",id).select("id");if(error)throw error;if(!data?.length)throw new Error("Update blocked: check Supabase admin policy.");toast(`Submission ${status}.`);await loadAdmin();await loadApproved();}
     catch(e){toast(e.message,true);}
   }
   async function downloadReview(path){
@@ -120,6 +124,8 @@
     $("#nav-account").addEventListener("click",()=>currentUser?document.querySelector("#profile").scrollIntoView({behavior:"smooth"}):showAuth("login"));
     $$("[data-open-auth]").forEach(b=>b.addEventListener("click",()=>showAuth(b.dataset.openAuth)));
     $("#auth-switch").addEventListener("click",()=>showAuth(authMode==="signup"?"login":"signup"));
+    $$("#main-nav a, #nav-account").forEach(a=>a.addEventListener("click",()=>$("#main-nav").classList.remove("nav-open")));
+    $("#logout").addEventListener("click",async()=>{const {error}=await client().auth.signOut();if(error)toast(error.message,true);else{toast("Logged out.");await refreshSession();}});
     $("#auth-form").addEventListener("submit",authSubmit);
     $("#submit-form").addEventListener("submit",submitGame);
     $("#profile-form").addEventListener("submit",saveProfile);
@@ -130,7 +136,7 @@
     $("#refresh-admin").addEventListener("click",loadAdmin);
     $("#admin-list").addEventListener("click",e=>{const r=e.target.closest("[data-review]"),d=e.target.closest("[data-download]");if(r)reviewSubmission(r.dataset.review,r.dataset.status);if(d)downloadReview(d.dataset.path);});
     $("#year")?.textContent && ($("#year").textContent=new Date().getFullYear());
-    if(client()){client().auth.onAuthStateChange(()=>setTimeout(refreshSession,0));refreshSession().then(loadApproved);}
+    if(client()){client().auth.onAuthStateChange(()=>setTimeout(refreshSession,0));renderGames();loadApproved();refreshSession().catch(e=>console.error(e));}
     else {renderGames();toast("Add your Supabase Publishable key to activate accounts and uploads.",true);}
   }
   document.addEventListener("DOMContentLoaded",init);

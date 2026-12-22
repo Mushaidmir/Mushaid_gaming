@@ -5,7 +5,7 @@ const GAMES = [
     category: "Mystery",
     description: "Become a detective, inspect clues and solve a mysterious case.",
     icon: "🕵️",
-    url: "games/last-clue/index.html",
+    url: "last-clue.html",
     status: "PLAY NOW"
   }
 ];
