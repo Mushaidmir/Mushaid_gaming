@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mushaid Car Race</title>
+<style>body{margin:0;background:#080b16;color:#f4f7ff;font:16px Arial,sans-serif;text-align:center}canvas{width:min(92vw,360px,49vh);background:#252b38;border:2px solid #6ee7f9;border-radius:10px}.pad{display:flex;gap:10px;justify-content:center;margin:10px}button{width:100px;height:58px;font-size:22px;background:#151f34;color:#fff;border:1px solid #6ee7f9;border-radius:10px;touch-action:manipulation}</style></head>
+<body><h2>🏎️ Mushaid Car Race</h2><p id="score"></p><canvas width="300" height="420"></canvas>
+<div class="pad"><button id="left">◀</button><button id="again">↻</button><button id="right">▶</button></div>
+<script>
+const c=document.querySelector("canvas").getContext("2d"),out=document.getElementById("score"),$=id=>document.getElementById(id);
+let lane,cars,score,over,line,wait,last=0;
+function reset(){lane=1;cars=[];score=0;over=false;line=0;wait=0;}
+function move(d){if(!over)lane=Math.max(0,Math.min(2,lane+d));}
+function car(x,y,color){c.fillStyle="#000";c.fillRect(x-4,y+8,58,16);c.fillRect(x-4,y+52,58,16);c.fillStyle=color;c.fillRect(x,y,50,80);c.fillStyle="#bfe9ff";c.fillRect(x+8,y+18,34,18);}
+function frame(t){const dt=Math.min((t-last)/1000,.05);last=t;
+if(!over){const speed=180+score*8;line=(line+speed*dt)%60;wait-=dt;
+if(wait<=0){cars.push({lane:Math.random()*3|0,y:-90});wait=Math.max(.65,1.3-score*.02);}
+cars.forEach(o=>{o.y+=speed*dt;if(o.lane===lane&&o.y+80>320&&o.y<400)over=true;});
+score+=cars.filter(o=>o.y>420).length;cars=cars.filter(o=>o.y<=420);}
+c.clearRect(0,0,300,420);c.fillStyle="#fff";for(let y=line-60;y<420;y+=60){c.fillRect(98,y,4,30);c.fillRect(198,y,4,30);}
+cars.forEach(o=>car(o.lane*100+25,o.y,"#ff718b"));car(lane*100+25,320,"#6ee7f9");
+out.textContent=(over?"💥 Crash! ↻ dabao · ":"")+"Score: "+score;requestAnimationFrame(frame);}
+$("left").onclick=()=>move(-1);$("right").onclick=()=>move(1);$("again").onclick=reset;
+addEventListener("keydown",e=>{if(e.key==="ArrowLeft")move(-1);if(e.key==="ArrowRight")move(1);});
+reset();requestAnimationFrame(frame);
+</script></body></html>
