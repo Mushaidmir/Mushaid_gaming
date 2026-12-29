@@ -1,0 +1,27 @@
+XTREME CYBER LAB 2.0 — FIXED BUILD TEST REPORT
+Date: 2026-12-29
+
+FIXES APPLIED
+1. Mobile sidebar now keeps every navigation icon visible when the sidebar collapses.
+2. Dashboard counter renamed to TASKS COMPLETED so it matches the XP task counter.
+3. Empty passphrase submissions now show a prompt and do not award XP.
+4. Added keyboard focus indicators and reduced-motion support.
+5. Updated README with the changes and verification notes.
+
+CHECKS PASSED
+- Node.js JavaScript syntax check.
+- HTML unique-ID check (31 IDs, no duplicates).
+- JavaScript getElementById references (19 unique references, all found).
+- Navigation links match all six page sections.
+- Four CTF forms and three quiz initializers found.
+- Mobile navigation CSS regression check.
+- Mock-DOM interaction tests: navigation handler, simulated shell pwd/cat,
+  DNS resolver, quiz correct-answer path, packet visualizer, safe text preview,
+  empty passphrase handling, sample phrase feedback, and all four CTF submissions.
+
+LIMITATIONS
+- A complete real-browser/device QA pass could not be completed in this environment.
+- This is a static browser simulation, not Kali Linux or a real shell.
+- It does not scan networks, test public websites, or run real vulnerability tools.
+- No accounts or server-side progress storage are included; progress resets on reload.
+- Google Fonts need internet access; system font fallbacks remain available.

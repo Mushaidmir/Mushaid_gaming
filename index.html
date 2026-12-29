@@ -1,122 +1,75 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#080b16">
-  <meta name="description" content="MUSHAID GAMES — discover, play and create browser games.">
-  <title>MUSHAID GAMES — Xtreme Universe</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;600;700;800;900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css">
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="supabase-config.js"></script>
-  <script defer src="games.js"></script>
-  <script defer src="script.js"></script>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#050b12">
+<title>Xtreme Cyber Lab 2.0</title>
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <div class="ambient ambient-a"></div><div class="ambient ambient-b"></div>
-  <header class="topbar">
-    <a class="brand" href="#home" aria-label="MUSHAID GAMES home"><span class="brand-mark">MG</span><span>MUSHAID <b>GAMES</b><small>XTREME UNIVERSE</small></span></a>
-    <button class="mobile-menu" id="mobile-menu" aria-label="Open navigation">☰</button>
-    <nav id="main-nav">
-      <a href="#games">Explore</a><a href="#creator">Creator Studio</a><a href="#community">Community</a>
-      <button class="nav-login" id="nav-account">Account / Login</button>
-    </nav>
-  </header>
-
-  <main id="home">
-    <section class="hero shell">
-      <div class="hero-copy">
-        <div class="eyebrow"><span class="pulse"></span> THE NEXT LEVEL OF BROWSER GAMING</div>
-        <h1>ENTER THE<br><span>GAME UNIVERSE.</span></h1>
-        <p>Discover mysteries, survival challenges and original adventures. Play instantly, share your creations and build your player identity.</p>
-        <div class="hero-actions"><a class="btn btn-primary" href="#games">Explore games <span>↗</span></a><button class="btn btn-ghost" data-open-auth="signup">Join the universe</button></div>
-        <div class="hero-stats"><div><b>01</b><small>STARTER GAME</small></div><div><b>03</b><small>VISUAL WORLDS</small></div><div><b>∞</b><small>NEW ADVENTURES</small></div></div>
-      </div>
-      <div class="hero-visual">
-        <div class="planet planet-one"></div><div class="planet planet-two"></div><div class="ring ring-one"></div><div class="ring ring-two"></div>
-        <div class="core"><span>MG</span><small>XTREME</small></div>
-        <div class="hud hud-top">SYSTEM ONLINE <i></i></div><div class="hud hud-bottom">PLAYER 01 · READY</div>
-        <div class="hud hud-side">CYBER / TACTICAL / GALAXY</div>
-      </div>
-    </section>
-
-    <section class="quickbar shell">
-      <a href="#games"><span>◈</span> All games</a><a href="#creator"><span>＋</span> Submit a game</a><button data-open-auth="login"><span>◎</span> Player account</button><button id="open-admin"><span>▣</span> Admin HQ</button>
-    </section>
-
-    <section class="section shell" id="games">
-      <div class="section-head"><div><div class="eyebrow">THE GAME LIBRARY</div><h2>Choose your <em>mission.</em></h2><p class="section-sub">Browse original games and community creations.</p></div><div class="live-count" id="game-count">LOADING GAMES</div></div>
-      <div class="game-tools"><label class="searchbox"><span>⌕</span><input id="game-search" type="search" placeholder="Search games, genres..."></label><div class="filters" id="game-filters"><button class="filter active" data-filter="All">All</button><button class="filter" data-filter="Mystery">Mystery</button><button class="filter" data-filter="Survival">Survival</button><button class="filter" data-filter="Action">Action</button><button class="filter" data-filter="Adventure">Adventure</button><button class="filter" data-filter="Strategy">Strategy</button><button class="filter" data-filter="Other">Other</button></div></div>
-      <div class="game-grid" id="game-grid"><div class="empty-state">Loading the game universe...</div></div>
-    </section>
-
-    <section class="creator-section shell" id="creator">
-      <div class="creator-copy"><div class="eyebrow">CREATOR STUDIO</div><h2>Your game.<br><em>Your universe.</em></h2><p>Submit a browser game URL or upload a ZIP for review. Add a description, cover image and trailer link to introduce your creation.</p><ul><li>Submission tracking</li><li>Admin review before publishing</li><li>Creator profile and social links</li></ul></div>
-      <div class="panel creator-panel"><div class="panel-title"><span class="panel-icon">＋</span><div><b>SUBMIT A GAME</b><small>CREATOR ACCESS</small></div><span class="panel-status">SECURE</span></div>
-        <form id="submit-form" class="form-grid">
-          <label>Game title<input name="title" required maxlength="80" placeholder="Enter game title"></label>
-          <label>Category<select name="category" required><option value="Mystery">Mystery</option><option value="Survival">Survival</option><option value="Action">Action</option><option value="Adventure">Adventure</option><option value="Strategy">Strategy</option><option value="Other">Other</option></select></label>
-          <label class="full">Description<textarea name="description" required maxlength="600" rows="3" placeholder="What is your game about?"></textarea></label>
-          <label class="full">Playable game URL <small class="hint">(Optional — use a hosted browser-game URL)</small><input name="game_url" type="url" placeholder="https://your-game-site.example"></label>
-          <label class="full">Game ZIP file <small class="hint">(Optional — ZIP is reviewed; it does not become playable automatically)</small><input name="game_file" type="file" accept=".zip,application/zip"></label>
-          <label class="full">Cover image URL <input name="thumbnail_url" type="url" placeholder="https://..."></label>
-          <label class="full">Gameplay trailer URL <input name="video_url" type="url" placeholder="YouTube or other video link"></label>
-          <button class="btn btn-primary full" type="submit">Send for admin review ↗</button>
-          <p class="form-note full" id="submit-note">Login is required. Only submit games you created or have permission to publish.</p>
-        </form>
-      </div>
-    </section>
-
-    <section class="section shell split-section" id="community">
-      <div><div class="eyebrow">PLAYER NETWORK</div><h2>Build your <em>identity.</em></h2><p class="section-sub">Create a player profile, add your social links and share your gaming videos.</p></div>
-      <div class="community-cards">
-        <article class="mini-card"><span>◎</span><b>PLAYER PROFILE</b><p>Username, avatar and creator bio.</p><button data-open-auth="login">Open account ↗</button></article>
-        <article class="mini-card"><span>▶</span><b>VIDEO HUB</b><p>Share a gameplay video link or upload a supported video clip.</p><a href="#profile">Manage media ↗</a></article>
-        <article class="mini-card"><span>⌁</span><b>SOCIAL LINKS</b><p>Connect YouTube, Instagram and other public profiles.</p><a href="#profile">Add links ↗</a></article>
-      </div>
-    </section>
-
-    <section class="section shell profile-section" id="profile">
-      <div class="section-head"><div><div class="eyebrow">PLAYER CONTROL</div><h2>Account <em>console.</em></h2></div><span class="live-count" id="auth-state">GUEST MODE</span></div>
-      <div class="profile-layout">
-        <div class="panel"><div class="panel-title"><span class="panel-icon">◎</span><div><b>PLAYER PROFILE</b><small>YOUR PUBLIC IDENTITY</small></div></div>
-          <form id="profile-form" class="form-grid">
-            <label>Username<input name="username" maxlength="30" placeholder="Your player name" required></label>
-            <label>Avatar image URL<input name="avatar_url" type="url" placeholder="https://..."></label>
-            <label class="full">Bio<textarea name="bio" rows="2" maxlength="250" placeholder="Tell players about you"></textarea></label>
-            <label>YouTube URL<input name="youtube_url" type="url" placeholder="https://youtube.com/@..."></label>
-            <label>Instagram URL<input name="instagram_url" type="url" placeholder="https://instagram.com/..."></label>
-            <label>Facebook URL<input name="facebook_url" type="url" placeholder="https://facebook.com/..."></label>
-            <label>Other social URL<input name="other_url" type="url" placeholder="https://..."></label>
-            <button class="btn btn-primary full" type="submit">Save profile & links</button>
-            <button class="btn btn-ghost full" type="button" id="logout" hidden>Logout</button>
-          </form>
-        </div>
-        <div class="panel"><div class="panel-title"><span class="panel-icon">▶</span><div><b>VIDEO UPLOAD</b><small>CREATOR MEDIA</small></div></div>
-          <form id="video-form" class="form-grid">
-            <label class="full">Video title<input name="title" maxlength="100" required placeholder="My gameplay highlight"></label>
-            <label class="full">Video link<input name="video_url" type="url" placeholder="YouTube / Vimeo link"></label>
-            <label class="full">Or upload MP4 / WebM<input name="video_file" type="file" accept="video/mp4,video/webm"></label>
-            <button class="btn btn-primary full" type="submit">Publish video</button>
-            <p class="form-note full">Video upload uses a separate storage bucket configured by the setup SQL. Size limit: 50 MB.</p>
-          </form>
-          <div id="my-videos" class="video-list"></div>
-        </div>
-      </div>
-    </section>
-
-    <section class="section shell admin-section" id="admin">
-      <div class="section-head"><div><div class="eyebrow">RESTRICTED ACCESS</div><h2>Admin <em>HQ.</em></h2><p class="section-sub">Review submissions and moderate the game library.</p></div><span class="live-count">AUTHORIZED ADMINS ONLY</span></div>
-      <div class="panel"><div class="panel-title"><span class="panel-icon">▣</span><div><b>SUBMISSION CONTROL</b><small>PENDING REVIEW QUEUE</small></div><button id="refresh-admin" class="small-button">Refresh ↻</button></div><div id="admin-list" class="admin-list"><p class="form-note">Sign in with an authorized admin account to view submissions.</p></div></div>
-    </section>
-  </main>
-
-  <footer class="footer shell"><a class="brand" href="#home"><span class="brand-mark">MG</span><span>MUSHAID <b>GAMES</b><small>XTREME UNIVERSE</small></span></a><p>Play responsibly · Publish only content you own or have permission to share.</p><div class="footer-links"><a href="#games">Games</a><a href="#creator">Submit</a><a href="#profile">Account</a></div></footer>
-
-  <dialog id="auth-dialog" class="modal"><form method="dialog"><button class="modal-close" aria-label="Close">×</button></form><div class="eyebrow">PLAYER ACCESS</div><h2 id="auth-title">Join the universe</h2><form id="auth-form" class="form-grid"><label id="auth-name-wrap" class="full">Username<input name="username" maxlength="30" placeholder="Choose a username"></label><label class="full">Email<input name="email" type="email" required placeholder="you@example.com"></label><label class="full">Password<input name="password" type="password" required minlength="6" placeholder="At least 6 characters"></label><button class="btn btn-primary full" type="submit" id="auth-submit">Create account</button></form><p class="form-note" id="auth-note"></p><button class="text-button" id="auth-switch" type="button">Already have an account? Login</button></dialog>
-  <div class="toast" id="toast" role="status" aria-live="polite"></div>
-</body>
-</html>
+<div class="layout">
+<aside class="sidebar">
+ <div class="brand"><div class="logo">X</div><div><b>XTREME</b><small>CYBER LAB <i>2.0</i></small></div></div>
+ <div class="workspace"><span class="led"></span> STUDENT WORKSPACE <small>LOCAL TRAINING INSTANCE</small></div>
+ <div class="navlabel">OPERATIONS</div>
+ <button class="nav active" data-page="overview"><span>▦</span> Overview</button>
+ <button class="nav" data-page="console"><span>⌘</span> Linux Console</button>
+ <button class="nav" data-page="network"><span>⌁</span> Network Academy</button>
+ <button class="nav" data-page="web"><span>◇</span> Web Security</button>
+ <button class="nav" data-page="ctf"><span>⚑</span> CTF Arena</button>
+ <button class="nav" data-page="academy"><span>▤</span> Academy</button>
+ <div class="sidebottom"><div class="secure"><span class="led"></span> SAFE MODE ENABLED</div><small>Exercises use fictional targets and local simulation data.</small></div>
+</aside>
+<main>
+<header><div class="breadcrumb">XTREME / <b id="crumb">OVERVIEW</b></div><div class="headright"><span class="server"><i></i> LAB STATUS: READY</span><div class="user">S</div></div></header>
+<section class="page active" id="overview">
+ <div class="welcome"><div class="welcome-copy"><div class="overline">ADVANCED STUDENT EDITION <span>BUILD 2.0.0</span></div><h1>Think like a defender.<br><em>Practice like a pro.</em></h1><p>A cybersecurity learning environment with hands-on, isolated exercises. Explore Linux fundamentals, networking, web security and CTF puzzles.</p><button class="btn primary" data-jump="academy">ENTER THE ACADEMY <b>→</b></button></div><div class="radar"><div class="radar-ring r1"></div><div class="radar-ring r2"></div><div class="radar-ring r3"></div><div class="radar-sweep"></div><div class="radar-core">X<span>CYBER LAB</span></div><span class="radar-point p1"></span><span class="radar-point p2"></span><span class="radar-point p3"></span><div class="radar-caption">SIMULATION CORE // ACTIVE</div></div></div>
+ <div class="metric-grid"><div class="metric"><label>TASKS COMPLETED</label><strong id="mLabs">0</strong><small>Across all modules</small></div><div class="metric"><label>EXPERIENCE POINTS</label><strong id="mXp">0 <small>XP</small></strong><small>Earned in this session</small></div><div class="metric"><label>FLAGS CAPTURED</label><strong id="mFlags">0 <small>/ 4</small></strong><small>CTF arena progress</small></div><div class="metric"><label>ENVIRONMENT</label><strong class="env">ISOLATED</strong><small>External targets disabled</small></div></div>
+ <div class="sectionbar"><div><div class="overline">TRAINING MODULES</div><h2>Choose your operation</h2></div><span>SELECT A MODULE TO BEGIN</span></div>
+ <div class="module-grid">
+  <article class="module" data-open="console"><div class="moduletop"><div class="moduleicon blue">⌘</div><span class="module-status">INTERACTIVE</span></div><label>01 / LINUX FUNDAMENTALS</label><h3>Linux Console</h3><p>Navigate a fictional Linux file system and learn core shell commands in a controlled terminal.</p><b>OPEN CONSOLE ↗</b></article>
+  <article class="module" data-open="network"><div class="moduletop"><div class="moduleicon purple">⌁</div><span class="module-status">3 EXERCISES</span></div><label>02 / NETWORK INTELLIGENCE</label><h3>Network Academy</h3><p>Explore IP addressing, DNS resolution, protocols and packet-flow concepts.</p><b>OPEN MODULE ↗</b></article>
+  <article class="module" data-open="web"><div class="moduletop"><div class="moduleicon green">◇</div><span class="module-status">SAFE LAB</span></div><label>03 / APPLICATION SECURITY</label><h3>Web Security</h3><p>Practice secure input handling, output encoding and authentication concepts.</p><b>OPEN MODULE ↗</b></article>
+  <article class="module" data-open="ctf"><div class="moduletop"><div class="moduleicon orange">⚑</div><span class="module-status">4 CHALLENGES</span></div><label>04 / SKILLS ASSESSMENT</label><h3>CTF Arena</h3><p>Investigate clues, decode training data and capture fictional challenge flags.</p><b>ENTER ARENA ↗</b></article>
+ </div>
+ <div class="notice"><span>ⓘ</span><div><b>Training environment notice</b><p>This is a browser-based learning platform. It does not run Kali Linux, scan networks or test public websites. Real-world testing belongs only in systems you own or have explicit permission to assess.</p></div></div>
+</section>
+<section class="page" id="console">
+ <div class="pagetitle"><div class="overline">MODULE 01 / LINUX FUNDAMENTALS</div><h1>Linux Console</h1><p>Learn command-line concepts in a simulated student environment. Commands are restricted to this training file system.</p></div>
+ <div class="consolebar"><div><i></i><i></i><i></i><b>student@xtreme: ~</b></div><span>SIMULATED SHELL · NO HOST ACCESS</span></div>
+ <div class="terminal" id="terminal"><div class="termline cyantext">Xtreme Cyber Lab — Training Console v2.0</div><div class="termline">Kernel profile: simulated-linux | User: student</div><div class="termline muted">Type <b>help</b> to list supported commands. No system commands are executed.</div></div>
+ <form id="shellForm" class="shellbar"><span>student@xtreme:<b id="cwd">~</b>$</span><input id="shellInput" autocomplete="off" spellcheck="false" placeholder="Enter a training command..."><button class="btn primary">EXECUTE</button></form>
+ <div class="quickcommands"><label>QUICK COMMANDS</label><button data-command="help">help</button><button data-command="pwd">pwd</button><button data-command="ls -la">ls -la</button><button data-command="cat notes.txt">cat notes.txt</button><button data-command="whoami">whoami</button></div>
+ <div class="two-cards"><div class="card"><div class="overline">COMMAND REFERENCE</div><h3>Available command set</h3><p><code>pwd</code> current path · <code>ls</code> list files · <code>cd</code> change directory · <code>cat</code> read training files · <code>whoami</code> current user · <code>help</code> help.</p></div><div class="card"><div class="overline">LEARNING OBJECTIVE</div><h3>Understand the shell</h3><p>A shell interprets commands and interacts with an operating system. This console imitates a small subset for learning; it is not a real shell.</p></div></div>
+</section>
+<section class="page" id="network">
+ <div class="pagetitle"><div class="overline">MODULE 02 / NETWORK INTELLIGENCE</div><h1>Network Academy</h1><p>Study how devices communicate using interactive, fictional examples.</p></div>
+ <div class="grid2"><div class="card"><div class="cardhead"><span class="overline">DNS RESOLUTION SIMULATOR</span><span class="taggreen">LOCAL DATA</span></div><h3>Resolve a training hostname</h3><p>Choose a fictional host to see a sample DNS response.</p><select id="hostSelect"><option value="portal.lab.example">portal.lab.example</option><option value="files.lab.example">files.lab.example</option><option value="training.lab.example">training.lab.example</option></select><button class="btn primary" id="resolve">RUN RESOLUTION</button><div class="output" id="dnsOutput">Awaiting query...</div></div>
+ <div class="card"><div class="overline">KNOWLEDGE CHECK / 01</div><h3>Which protocol translates domain names to IP addresses?</h3><div class="answers" id="dnsQuiz"><button data-ok="0">HTTP</button><button data-ok="1">DNS</button><button data-ok="0">SSH</button><button data-ok="0">SMTP</button></div><div class="feedback" id="dnsFeedback">Select one answer.</div></div>
+ <div class="card"><div class="overline">PACKET CONCEPT VISUALIZER</div><h3>Follow a web request</h3><div class="packetflow"><div>CLIENT<small>Browser</small></div><b>›</b><div>DNS<small>Name lookup</small></div><b>›</b><div>SERVER<small>HTTPS</small></div></div><button class="btn secondary" id="packet">ANIMATE REQUEST</button><div class="output" id="packetOutput">Ready to visualize a simplified request.</div></div>
+ <div class="card"><div class="overline">KNOWLEDGE CHECK / 02</div><h3>What does HTTPS add to HTTP?</h3><div class="answers" id="httpsQuiz"><button data-ok="0">Faster CPU</button><button data-ok="1">Encrypted transport using TLS</button><button data-ok="0">A new IP address</button><button data-ok="0">Unlimited bandwidth</button></div><div class="feedback" id="httpsFeedback">Select one answer.</div></div></div>
+</section>
+<section class="page" id="web">
+ <div class="pagetitle"><div class="overline">MODULE 03 / APPLICATION SECURITY</div><h1>Web Security Lab</h1><p>Learn defensive coding patterns with safe, non-executing demonstrations.</p></div>
+ <div class="grid2"><div class="card"><div class="overline">LAB 01 / OUTPUT HANDLING</div><h3>Safe comment preview</h3><p>Enter sample text. The preview inserts it as text, never as executable HTML.</p><textarea id="userText" placeholder="Write a sample comment..."></textarea><button class="btn primary" id="previewBtn">RENDER AS TEXT</button><div class="output"><label>SAFE PREVIEW</label><div id="preview" class="preview">No input rendered yet.</div></div></div>
+ <div class="card"><div class="overline">DEFENDER NOTES</div><h3>Core security principles</h3><div class="principle"><b>01</b><div><strong>Validate</strong><p>Check that data meets expected business rules.</p></div></div><div class="principle"><b>02</b><div><strong>Encode output</strong><p>Display untrusted input in the correct context as data.</p></div></div><div class="principle"><b>03</b><div><strong>Least privilege</strong><p>Give each account only the permissions it needs.</p></div></div><div class="principle"><b>04</b><div><strong>Strong authentication</strong><p>Protect accounts with secure authentication and recovery practices.</p></div></div></div>
+ <div class="card"><div class="overline">LAB 02 / AUTHENTICATION</div><h3>Passphrase strength concepts</h3><p>Try a fictional sample phrase. This local checker gives general feedback and does not transmit or save your input.</p><input id="passphrase" type="password" placeholder="Enter a sample phrase"><button class="btn secondary" id="checkPhrase">CHECK SAMPLE</button><div class="output" id="phraseOutput">No phrase checked.</div></div>
+ <div class="card"><div class="overline">KNOWLEDGE CHECK / 03</div><h3>Which is the safest way to show user comments?</h3><div class="answers" id="safeQuiz"><button data-ok="0">Interpret the input as HTML</button><button data-ok="1">Insert as plain text with safe APIs</button><button data-ok="0">Trust all submitted content</button><button data-ok="0">Disable browser updates</button></div><div class="feedback" id="safeFeedback">Select one answer.</div></div></div>
+</section>
+<section class="page" id="ctf">
+ <div class="pagetitle"><div class="overline">MODULE 04 / SKILLS ASSESSMENT</div><h1>CTF Arena</h1><p>Fictional challenges designed to test your understanding. Flags are case-insensitive.</p></div>
+ <div class="ctfgrid">
+ <article class="challenge"><div class="challengehead"><span>CHALLENGE 01</span><b>EASY</b></div><h3>Read the note</h3><p>A training file contains the line <code>FLAG: BLUE_TEAM</code>. Submit the value after <code>FLAG:</code>.</p><details><summary>Reveal hint</summary><p>The flag is two words joined with an underscore.</p></details><form data-flag="BLUE_TEAM"><input placeholder="Enter flag"><button class="btn secondary">SUBMIT</button></form><small class="flagmsg"></small></article>
+ <article class="challenge"><div class="challengehead"><span>CHALLENGE 02</span><b>EASY</b></div><h3>DNS record</h3><p>The sample address is <code>198.51.100.42</code>. The flag is the final two octets separated by an underscore.</p><details><summary>Reveal hint</summary><p>Look at the last two numbers in the address.</p></details><form data-flag="100_42"><input placeholder="Enter flag"><button class="btn secondary">SUBMIT</button></form><small class="flagmsg"></small></article>
+ <article class="challenge"><div class="challengehead"><span>CHALLENGE 03</span><b>MEDIUM</b></div><h3>Secure rendering</h3><p>A safe preview uses a browser property that inserts plain text. Name the property: <code>textContent</code>.</p><details><summary>Reveal hint</summary><p>It starts with “text” and ends with “Content”.</p></details><form data-flag="TEXTCONTENT"><input placeholder="Enter flag"><button class="btn secondary">SUBMIT</button></form><small class="flagmsg"></small></article>
+ <article class="challenge"><div class="challengehead"><span>CHALLENGE 04</span><b>MEDIUM</b></div><h3>Principle of access</h3><p>Give users only the permissions needed to perform their role. Name this security principle in two words.</p><details><summary>Reveal hint</summary><p>It includes the word “privilege”.</p></details><form data-flag="LEAST PRIVILEGE"><input placeholder="Enter flag"><button class="btn secondary">SUBMIT</button></form><small class="flagmsg"></small></article>
+ </div>
+</section>
+<section class="page" id="academy">
+ <div class="pagetitle"><div class="overline">STUDENT DEVELOPMENT / CURRICULUM</div><h1>Cybersecurity Academy</h1><p>A structured path from fundamentals to responsible security practice.</p></div>
+ <div class="roadmap"><div class="road"><div class="roadnum">01</div><div><label>FOUNDATION</label><h3>Linux & operating-system basics</h3><p>File systems, users, permissions, processes, logs and command-line literacy.</p></div><span>START</span></div><div class="road"><div class="roadnum">02</div><div><label>NETWORKING</label><h3>TCP/IP, DNS and web protocols</h3><p>Addressing, name resolution, ports, routing concepts and encrypted connections.</p></div><span>UP NEXT</span></div><div class="road"><div class="roadnum">03</div><div><label>APPLICATION SECURITY</label><h3>Secure web development</h3><p>Authentication, authorization, input validation, output encoding and secure defaults.</p></div><span>UP NEXT</span></div><div class="road"><div class="roadnum">04</div><div><label>RESPONSIBLE PRACTICE</label><h3>CTFs and authorized lab assessments</h3><p>Document findings, understand impact and practice only within explicit scope.</p></div><span>UP NEXT</span></div></div>
+ <div class="notice"><span>⚠</span><div><b>Ethics and authorization</b><p>Only test devices, accounts, applications and networks that you own or have explicit permission to assess. Never use training knowledge to access someone else's systems.</p></div></div>
+</section>
+<footer><b>XTREME CYBER LAB 2.0</b><span>EDUCATION BUILD · SAFE SIMULATION MODE · 2026</span></footer>
+</main></div><script src="app.js"></script>
+</body></html>
